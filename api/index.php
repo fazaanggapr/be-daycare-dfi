@@ -1,6 +1,6 @@
 <?php
 
-// Pastikan direktori temporer tersedia di Vercel
+// 1. Buat direktori temporer wajib di /tmp
 $tmpDirectories = [
     '/tmp/bootstrap/cache',
     '/tmp/storage/framework/views',
@@ -15,7 +15,7 @@ foreach ($tmpDirectories as $dir) {
     }
 }
 
-// Alihkan path bootstrap cache & storage ke /tmp
+// 2. Override variabel environment Laravel untuk jalur file & cache
 putenv('APP_SERVICES_CACHE=/tmp/bootstrap/cache/services.php');
 putenv('APP_PACKAGES_CACHE=/tmp/bootstrap/cache/packages.php');
 putenv('APP_CONFIG_CACHE=/tmp/bootstrap/cache/config.php');
