@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->validateCsrfTokens(except: [
+        'post-login', // <-- Tambahkan path route login kamu di sini
+    ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
