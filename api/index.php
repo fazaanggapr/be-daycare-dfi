@@ -1,6 +1,9 @@
 <?php
 
-// 1. Set direktori temporary writable
+// 1. Load Composer Autoloader (WAJIB agar class Illuminate ditemukan)
+require_once __DIR__ . '/../vendor/autoload.php';
+
+// 2. Set direktori temporary writable di Vercel
 $storagePath = '/tmp/storage';
 $directories = [
     $storagePath . '/framework/views',
@@ -16,20 +19,20 @@ foreach ($directories as $dir) {
     }
 }
 
-// 2. Set environment variables sebelum bootstrap Laravel dimuat
+// 3. Set environment variables sebelum bootstrap Laravel dimuat
 putenv("APP_STORAGE_PATH={$storagePath}");
 putenv("VIEW_COMPILED_PATH={$storagePath}/framework/views");
 putenv("LOG_CHANNEL=stderr");
 putenv("SESSION_DRIVER=cookie");
 putenv("CACHE_STORE=array");
 
-// 3. Load aplikasi Laravel
+// 4. Load aplikasi Laravel
 $app = require_once __DIR__ . '/../bootstrap/app.php';
 
-// 4. Force override path storage di level instance aplikasi
+// 5. Force override path storage di level instance aplikasi
 $app->useStoragePath($storagePath);
 
-// 5. Jalankan request
+// 6. Jalankan request
 $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $response = $kernel->handle(
