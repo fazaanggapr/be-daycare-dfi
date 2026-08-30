@@ -10,11 +10,34 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name' => 'Cipher',
-            'email' => 'cipher@gmail.com',
-            'password' => Hash::make('cipher'),
-            'role' => 'admin',
-        ]);
+        // Admin athmin
+        User::firstOrCreate(
+            ['email' => 'athmin@gmail.com'],
+            [
+                'name' => 'athmin',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
+
+        // Admin cipher
+        User::firstOrCreate(
+            ['email' => 'cipher@gmail.com'],
+            [
+                'name' => 'Cipher',
+                'password' => Hash::make('cipher'),
+                'role' => 'admin',
+            ]
+        );
+
+        // User orang tua demo
+        User::firstOrCreate(
+            ['email' => 'user@gmail.com'],
+            [
+                'name' => 'User Orang Tua',
+                'password' => Hash::make('password'),
+                'role' => 'user',
+            ]
+        );
     }
 }

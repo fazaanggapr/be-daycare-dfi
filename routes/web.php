@@ -64,8 +64,8 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/children/{id}/update-status/{type}', [ChildController::class, 'updateStatus']);
 
-    Route::post('/save-step/{id}/{step}', 'ChildController@saveStep')->name('saveStep');
-    Route::post('/update-status-final/{id}', 'ChildController@updateStatusFinal')->name('updateStatusFinal');
+    Route::post('/save-step/{id}/{step}', [ChildController::class, 'saveStep'])->name('saveStep');
+    Route::post('/update-status-final/{id}', [ChildController::class, 'updateStatusFinal'])->name('updateStatusFinal');
 
     Route::get('/searchanak', [ChildController::class, 'search'])->name('children.search');
     Route::get('/searchuser', [AuthController::class, 'search'])->name('users.search');

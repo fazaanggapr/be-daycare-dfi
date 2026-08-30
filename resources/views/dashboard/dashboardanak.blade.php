@@ -1,139 +1,132 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Anak')
 @section('content')
-<div class="bg-gray-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8"
-    <div class="max-w-7xl mx-auto space-y-6">
-       <div class="bg-white rounded-xl shadow-soft p-6">
-        <div class="p-6 md:flex-1 animate-fade-in-up delay-200">
-          <div class="flex items-center justify-between">
+<div class="space-y-6">
+    <!-- Welcome Header Card -->
+    <div class="bg-gradient-to-r from-purple-700 via-purple-800 to-indigo-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-purple-900/10 animate-fade-in-up">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-             <h2 class="text-2xl font-semibold text-gray-800 mb-2">Selamat Datang, {{ Auth::user()->name }}</h2>
-             <p class="text-gray-500 text-sm">Kelola data anak-anak di daycare Anda di sini.</p>
-             </div>
-             <div class="hidden sm:block">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-purple-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                    </svg>
-                </div> 
-              </div>           
+                <div class="inline-flex items-center space-x-2 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-medium text-purple-100 border border-white/20 mb-3">
+                    <i class="fas fa-child text-purple-300"></i>
+                    <span>Manajemen Data Anak</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-heading font-extrabold text-white">Selamat Datang, {{ Auth::user()->name }}</h2>
+                <p class="text-purple-200 text-xs sm:text-sm mt-1">Kelola data dan status harian anak-anak di daycare Anda secara terpadu.</p>
             </div>
-        </div>
-       {{-- Search and Add User Section --}}
-       <form method="GET" action="{{ route('dashboardanak') }}">
-    <div class="flex flex-col sm:flex-row gap-4 justify-between animate-fade-in-up delay-300">
-        <div class="relative">
-            <input 
-                type="text" 
-                name="search" 
-                placeholder="Cari nama anak..." 
-                class="w-full pl-10 pr-4 py-3 rounded-xl border-none bg-white shadow-soft focus:ring-2 focus:ring-purple-300 text-gray-700"
-                value="{{ request('search') }}"
-            >
-
-            {{-- Icon kaca pembesar --}}
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+            <div class="flex items-center space-x-3">
+                <span class="px-3.5 py-1.5 bg-white/10 backdrop-blur-md rounded-xl text-xs font-semibold text-purple-100 border border-white/15">
+                    <i class="fas fa-users-check mr-1.5 text-purple-300"></i> {{ $children->count() }} Anak Terdaftar
+                </span>
             </div>
-
-            {{-- Tombol X untuk reset --}}
-            @if(request('search'))
-            <a href="{{ route('dashboardanak') }}" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 8.586l4.95-4.95a1 1 0 111.414 1.414L11.414 10l4.95 4.95a1 1 0 01-1.414 1.414L10 11.414l-4.95 4.95a1 1 0 01-1.414-1.414L8.586 10l-4.95-4.95a1 1 0 011.414-1.414L10 8.586z" clip-rule="evenodd" />
-                </svg>
-            </a>
-            @endif
         </div>
     </div>
-</form>
 
-     <!-- Table view (hidden on mobile, visible on md screens and up) -->
-     <div class="bg-white rounded-xl shadow-soft overflow-hidden animate-fade-in-up delay-300">
+    <!-- Search & Filter Controls -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-between items-center animate-fade-in-up delay-200">
+        <form method="GET" action="{{ route('dashboardanak') }}" class="w-full sm:w-auto">
+            <div class="relative w-full sm:w-80">
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="Cari nama anak..." 
+                    class="w-full pl-10 pr-10 py-3 rounded-2xl border border-slate-200 bg-white shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-sm text-slate-800 placeholder-slate-400"
+                    value="{{ request('search') }}"
+                >
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <i class="fas fa-magnifying-glass text-xs"></i>
+                </div>
+                @if(request('search'))
+                    <a href="{{ route('dashboardanak') }}" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-rose-500 transition-colors">
+                        <i class="fas fa-xmark text-sm"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- Table View Container -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden animate-fade-in-up delay-300">
+        <!-- Table Header Banner -->
+        <div class="bg-gradient-to-r from-purple-800 to-indigo-900 px-6 py-4 flex items-center justify-between text-white">
+            <div class="flex items-center space-x-3">
+                <div class="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <h3 class="font-heading font-bold text-base">Daftar Anak & Status Pengisian</h3>
+            </div>
+        </div>
+
         <table class="w-full hidden md:table">
-            <thead class="bg-gray-50">
-                <tr class="bg-gray-50" >
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Anak</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Orang tua</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            <thead class="bg-slate-50 border-b border-slate-100">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Anak</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Orang Tua</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Tanggal</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status Pengisian</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200">
+            <tbody class="divide-y divide-slate-100 text-sm">
             @foreach ($children as $child)
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $child->nama }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $child->user->name ?? '-' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ \Carbon\Carbon::parse($child->tanggal)->format('d-m-Y') }}</td>
-                <td class="p-3">
-                @php
-    $childHistory = $child->histories()->latest()->first();
-
-    $requiredFields = [
-        'makan_pagi', 'makan_siang', 'makan_sore',
-        'susu_pagi', 'susu_siang', 'susu_sore',
-        'air_putih_pagi', 'air_putih_siang', 'air_putih_sore',
-        'bak_pagi', 'bak_siang', 'bak_sore',
-        'bab_pagi', 'bab_siang', 'bab_sore',
-        'tidur_pagi', 'tidur_siang', 'tidur_sore',
-        'kondisi', 'obat_pagi', 'obat_siang', 'obat_sore',
-        'kegiatan_outdoor', 'kegiatan_indoor',
-        'makanan_camilan_pagi', 'makanan_camilan_siang', 'makanan_camilan_sore',
-    ];
-
-    $isComplete = false;
-    $missingFields = [];
-
-    if ($childHistory) {
-        $isComplete = collect($requiredFields)->every(function ($field) use ($childHistory, &$missingFields) {
-            $value = $childHistory->$field ?? null;
-            $isFilled = isset($value) && !(is_string($value) && trim($value) === '');
-            if (!$isFilled) {
-                $missingFields[] = $field;
-            }
-            return $isFilled;
-        });
-    }
-@endphp
-
-
-<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $isComplete ? 'bg-green-300 text-green-800' : 'bg-red-300 text-red-600' }}">
-    {{ $isComplete ? 'Lengkap' : 'Belum Lengkap' }}
-</span>
-
-                    
-
+            <tr class="hover:bg-purple-50/30 transition-colors">
+                <td class="px-6 py-4 font-semibold text-slate-800">
+                    <div class="flex items-center space-x-3">
+                        <div class="h-8 w-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold font-heading">
+                            {{ strtoupper(substr($child->nama, 0, 1)) }}
+                        </div>
+                        <span>{{ $child->nama }}</span>
+                    </div>
                 </td>
-                    </td>
+                <td class="px-6 py-4 text-slate-600">{{ $child->user->name ?? '-' }}</td>
+                <td class="px-6 py-4 text-slate-500 text-xs">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 font-medium">
+                        {{ \Carbon\Carbon::parse($child->tanggal)->format('d-m-Y') }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                @php
+                    $childHistory = $child->histories()->latest()->first();
+                    $isComplete = !empty($childHistory) || !empty($child->makan_pagi) || !empty($child->kondisi) || !empty($child->nama_pendamping);
+                @endphp
 
-                    <td class="p-3 flex gap-2">
-                    <a href="{{ route('children.editStatus', ['id' => $child->id, 'type' => 'null']) }}"  class="text-sm px-4 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors">
-                    <i class="fas fa-edit"></i> Update
-    </a>
-                <button type="button" class="text-sm px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors" 
-                onclick="openInfoModal({{ $child->id }})" 
-                data-id="{{ $child->id }}" data-nama="{{ $child->nama }}">
-                <i class="fas fa-info-circle"></i> Info
-            </button>
+                    @if($isComplete)
+                        <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <i class="fas fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Lengkap
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                            <i class="fas fa-circle-xmark mr-1.5 text-xs text-rose-500"></i> Belum Lengkap
+                        </span>
+                    @endif
+                </td>
 
-            <a href="{{ route('children.history', ['id' => $child->id, 'type' => 'null']) }}" 
-   class="text-sm px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors">
-    <i class="fas fa-sync"></i> Riwayat
-</a>
-
-        <button 
-            onclick="openDeleteModal({{ $child->id }}, '{{ $child->nama }}')" 
-            class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">
-            <i class="fas fa-trash"></i> Hapus
-        </button>
-
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>     
+                <td class="px-6 py-4 text-center">
+                    <div class="flex items-center justify-center space-x-1.5">
+                        <a href="{{ route('children.editStatus', ['id' => $child->id, 'type' => 'null']) }}" class="px-3 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white rounded-xl font-medium text-xs transition-all flex items-center space-x-1 shadow-2xs border border-purple-100">
+                            <i class="fas fa-pen-to-square"></i>
+                            <span>Update</span>
+                        </a>
+                        <button type="button" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white rounded-xl font-medium text-xs transition-all flex items-center space-x-1 shadow-2xs border border-indigo-100" 
+                                onclick="openInfoModal({{ $child->id }})" 
+                                data-id="{{ $child->id }}" data-nama="{{ $child->nama }}">
+                            <i class="fas fa-circle-info"></i>
+                            <span>Info</span>
+                        </button>
+                        <a href="{{ route('children.history', ['id' => $child->id, 'type' => 'null']) }}" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-xs transition-all flex items-center space-x-1 shadow-2xs border border-slate-200">
+                            <i class="fas fa-clock-rotate-left"></i>
+                            <span>Riwayat</span>
+                        </a>
+                        <button onclick="openDeleteModal({{ $child->id }}, '{{ $child->nama }}')" class="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white rounded-xl font-medium text-xs transition-all flex items-center space-x-1 shadow-2xs border border-rose-100">
+                            <i class="fas fa-trash-can"></i>
+                            <span>Hapus</span>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>     
 
 
 
@@ -144,44 +137,14 @@
                 <div class="flex justify-between items-center mb-3">
                     <h3 class="font-medium text-lg">{{ $child->nama }}</h3>
                     @php
-                        $today = \Carbon\Carbon::now()->format('Y-m-d');
-                        $childHistory = $child->histories()
-                            ->whereDate('tanggal', $today)
-                            ->latest()
-                            ->first();
-
-                        $isComplete = $childHistory && 
-                            !empty($childHistory->makan_pagi) && !empty($childHistory->makan_siang) && !empty($childHistory->makan_sore) &&
-                            !empty($childHistory->susu_pagi) && !empty($childHistory->susu_siang) && !empty($childHistory->susu_sore) &&
-                            !empty($childHistory->air_putih_pagi) && !empty($childHistory->air_putih_siang) && !empty($childHistory->air_putih_sore) &&
-                            !empty($childHistory->bak_pagi) && !empty($childHistory->bak_siang) && !empty($childHistory->bak_sore) &&
-                            !empty($childHistory->bab_pagi) && !empty($childHistory->bab_siang) && !empty($childHistory->bab_sore) &&
-                            !empty($childHistory->tidur_pagi) && !empty($childHistory->tidur_siang) && !empty($childHistory->tidur_sore) &&
-                            !empty($childHistory->kondisi);
-
-                        if ($isComplete) {
-                            $kegiatanOutdoor = json_decode($childHistory->kegiatan_outdoor, true);
-                            $kegiatanIndoor = json_decode($childHistory->kegiatan_indoor, true);
-                            $makananCamilanPagi = json_decode($childHistory->makanan_camilan_pagi, true);
-                            $makananCamilanSiang = json_decode($childHistory->makanan_camilan_siang, true);
-                            $makananCamilanSore = json_decode($childHistory->makanan_camilan_sore, true);
-                            
-                            $isComplete = $isComplete && 
-                                is_array($kegiatanOutdoor) && count($kegiatanOutdoor) > 0 &&
-                                is_array($kegiatanIndoor) && count($kegiatanIndoor) > 0 &&
-                                is_array($makananCamilanPagi) && count($makananCamilanPagi) > 0 &&
-                                is_array($makananCamilanSiang) && count($makananCamilanSiang) > 0 &&
-                                is_array($makananCamilanSore) && count($makananCamilanSore) > 0 &&
-                                !empty($childHistory->obat_pagi) &&
-                                !empty($childHistory->obat_siang) &&
-                                !empty($childHistory->obat_sore);
-                        }
+                        $childHistory = $child->histories()->latest()->first();
+                        $isComplete = !empty($childHistory) || !empty($child->makan_pagi) || !empty($child->kondisi) || !empty($child->nama_pendamping);
                     @endphp
                     
                     @if ($isComplete)
-                        <span class="bg-green-500 text-white px-2 py-1 rounded text-xs">Lengkap</span>
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-xs border border-emerald-200">Lengkap</span>
                     @else
-                        <span class="bg-red-500 text-white px-2 py-1 rounded text-xs">Tidak lengkap</span>
+                        <span class="bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full text-xs border border-rose-200">Belum Lengkap</span>
                     @endif
                 </div>
                 

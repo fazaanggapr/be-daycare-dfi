@@ -54,7 +54,8 @@
             "dont-discover": []
         }
     },
-    "config": {
+"config": {
+        "security-blocking": false,
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

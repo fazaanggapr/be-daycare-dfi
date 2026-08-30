@@ -1,11 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Admin')
 @section('content')
-<div class="bg-gray-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-
-<div class="bg-gray-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     {{-- Welcome Header --}}
     <div class="bg-white rounded-xl shadow-soft p-6 overflow-hidden">
        <div class="p-6 md:flex-1 animate-fade-in-up delay-200">
@@ -94,23 +90,26 @@
             <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex flex-wrap gap-2 min-w-[220px]">
                     @if($user->role != 'admin')
-                    <button type="button" class="text-sm px-4 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors add-child-btn"
+                    <button type="button" class="text-xs px-3.5 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white border border-purple-100 rounded-xl transition-all font-medium shadow-2xs flex items-center space-x-1.5 add-child-btn"
                         data-bs-toggle="modal"
                         data-bs-target="#addChildModal"
                         data-userid="{{ $user->id }}"
                         data-username="{{ $user->name }}">
-                        <i class="fas fa-baby"></i> Tambah Anak
+                        <i class="fas fa-baby text-xs"></i>
+                        <span>Tambah Anak</span>
                     </button>
                     @endif
 
                     <button onclick="openEditModal({{ $user->id }}, '{{ $user->name }}', '{{ $user->role }}')"
-                        class="text-sm px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors">
-                        <i class="fas fa-pen"></i> Edit
+                        class="text-xs px-3.5 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-100 rounded-xl transition-all font-medium shadow-2xs flex items-center space-x-1.5">
+                        <i class="fas fa-pen text-xs"></i>
+                        <span>Edit</span>
                     </button>
 
                     <button onclick="alertDelete({{ $user->id }})"
-                        class="text-sm px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
-                        <i class="fas fa-trash"></i> Hapus
+                        class="text-xs px-3.5 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-100 rounded-xl transition-all font-medium shadow-2xs flex items-center space-x-1.5">
+                        <i class="fas fa-trash-can text-xs"></i>
+                        <span>Hapus</span>
                     </button>
                 </div>
             </td>
@@ -126,25 +125,25 @@
             {{-- Mobile Card View --}}
         <div class="md:hidden space-y-4 p-4">
             @foreach($users as $user)
-            <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-soft">
+            <div class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
                 <!-- Header with name and role badge -->
                 <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-lg font-semibold text-gray-800">{{ $user->name }}</h3>
+                    <h3 class="text-base font-bold font-heading text-slate-800">{{ $user->name }}</h3>
                     <span class="px-3 py-1 text-xs font-semibold rounded-full 
-                        {{ $user->role == 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800' }}">
+                        {{ $user->role == 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800' }}">
                         {{ ucfirst($user->role) }}
                     </span>
                 </div>
                 
                 <!-- Email -->
-                <p class="text-gray-500 mb-4">{{ $user->email }}</p>
+                <p class="text-slate-500 text-xs mb-4">{{ $user->email }}</p>
                 
                 <!-- Action buttons -->
                 <div class="flex flex-col space-y-2">
                     <!-- Add Child button (only for non-admin users) -->
                     @if($user->role != 'admin')
                     <button type="button" 
-                        class="w-full py-2 flex justify-center items-center bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors add-child-btn"
+                        class="w-full py-2.5 flex justify-center items-center bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white border border-purple-100 rounded-xl transition-all font-medium text-xs shadow-2xs add-child-btn"
                         data-bs-toggle="modal" 
                         data-bs-target="#addChildModal" 
                         data-userid="{{ $user->id }}" 
