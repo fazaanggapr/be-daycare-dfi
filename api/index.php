@@ -1,25 +1,41 @@
 <?php
 
-// 1. Buat direktori temporer wajib di /tmp
-$tmpDirectories = [
+// 1. Set direktori temporary writable
+$storagePath = '/tmp/storage';
+$directories = [
+    $storagePath . '/framework/views',
+    $storagePath . '/framework/cache',
+    $storagePath . '/framework/sessions',
+    $storagePath . '/logs',
     '/tmp/bootstrap/cache',
-    '/tmp/storage/framework/views',
-    '/tmp/storage/framework/cache',
-    '/tmp/storage/framework/sessions',
-    '/tmp/storage/logs',
 ];
 
-foreach ($tmpDirectories as $dir) {
+foreach ($directories as $dir) {
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
     }
 }
 
-// 2. Override variabel environment Laravel untuk jalur file & cache
-putenv('APP_SERVICES_CACHE=/tmp/bootstrap/cache/services.php');
-putenv('APP_PACKAGES_CACHE=/tmp/bootstrap/cache/packages.php');
-putenv('APP_CONFIG_CACHE=/tmp/bootstrap/cache/config.php');
-putenv('APP_ROUTES_CACHE=/tmp/bootstrap/cache/routes.php');
-putenv('VIEW_COMPILED_PATH=/tmp/storage/framework/views');
+// 2. Set environment variables sebelum bootstrap Laravel dimuat
+putenv("APP_STORAGE_PATH={$storagePath}");
+putenv("VIEW_COMPILED_PATH={$storagePath}/framework/views");
+putenv("LOG_CHANNEL=stderr");
+putenv("SESSION_DRIVER=cookie");
+putenv("CACHE_STORE=array");
 
-require __DIR__ . '/../public/index.php';
+// 3. Load aplikasi Laravel
+$app = require_once __DIR__ . '/../bootstrap/app.php';
+
+// 4. Force override path storage di level instance aplikasi
+$app->useStoragePath($storagePath);
+
+// 5. Jalankan request
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+
+$response = $kernel->handle(
+    $request = Illuminate\Http\Request::capture()
+);
+
+$response->send();
+
+$kernel->terminate($request, $response);
