@@ -1,33 +1,24 @@
 <?php
-  
+ 
 namespace App\Http\Controllers\Auth;
-  
+ 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Session;
+use Illuminate\Support\Facades\Session;
 use App\Models\User;
-use Hash;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+
 class AuthController extends Controller
 {
-    /**
-     * Write code on Method
-     *
-     * @return response()
-     */
     public function index(): View
     {
         return view('auth.login');
-    }  
-      
-    /**
-     * Write code on Method
-     *
-     * @return View|RedirectResponse
-     */
+    }   
+     
     public function registration(): View|RedirectResponse
     {
         if (Auth::check() && Auth::user()->role == 'admin') {
@@ -35,12 +26,7 @@ class AuthController extends Controller
         }
         return redirect("login")->withErrors('Kamu tidak memiliki akses registration page.');
     }
-      
-    /**
-     * Write code on Method
-     *
-     * @return response()
-     */
+     
     public function postLogin(Request $request): RedirectResponse
     {
         $request->validate([
@@ -49,25 +35,25 @@ class AuthController extends Controller
         ]);
 
         $credentials = $request->only('email', 'password');
+        
         if (Auth::attempt($credentials)) {
+            // FIX: Regenerate session token setelah login berhasil
+            $request->session()->regenerate();
+
             $user = Auth::user();
             if ($user->role == 'admin') {
-                return redirect()->route('dashboardanak')
+                // Pastikan route 'dashboardanak' atau '/dashboard' memang ada di web.php
+                return redirect()->intended('/dashboard')
                             ->withSuccess('Kamu berhasil login sebagai Admin');
             } else {
-                return redirect()->intended('dashboard')
+                return redirect()->intended('/dashboard')
                             ->withSuccess('Kamu berhasil login');
             }
         }
 
         return redirect("login")->withErrors('Email/Password salah, coba lagi');
     }
-      
-    /**
-     * Write code on Method
-     *
-     * @return response()
-     */
+     
     public function postRegistration(Request $request): RedirectResponse
     {  
         $request->validate([
@@ -87,11 +73,6 @@ class AuthController extends Controller
         return redirect("success")->withSuccess('Berhasil membuat akun baru');
     }
     
-    /**
-     * Write code on Method
-     *
-     * @return response()
-     */
     public function dashboard(): View|RedirectResponse
     {
         if(Auth::check()){
@@ -101,11 +82,6 @@ class AuthController extends Controller
         return redirect("login")->withErrors('Oops! You do not have access to the dashboard');
     }
     
-    /**
-     * Write code on Method
-     *
-     * @return response()
-     */
     public function create(array $data)
     {
       return User::create([
@@ -116,24 +92,17 @@ class AuthController extends Controller
       ]);
     }
     
-    /**
-     * Write code on Method
-     *
-     * @return RedirectResponse
-     */
-    public function logout(): RedirectResponse
+    // FIX: Logout disesuaikan dengan standar Session Vercel
+    public function logout(Request $request): RedirectResponse
     {
-        Session::flush();
         Auth::logout();
-  
-        return Redirect('login');
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
     }
     
-    /**
-     * Write code on Method
-     *
-     * @return View|RedirectResponse
-     */
     public function dashboardAdmin(): View|RedirectResponse
     {
         if(Auth::check() && Auth::user()->role == 'admin'){
@@ -143,81 +112,52 @@ class AuthController extends Controller
         return redirect("login")->withErrors('Kamu tidak memiliki akses dashboard admin.');
     }
     
-    /**
-     * Show the form for editing the specified user.
-     *
-     * @param  int  $id
-     * @return View|RedirectResponse
-     */
     public function edit($id)
     {
         $user = User::findOrFail($id);
         return view('users.edit', compact('user'));
     }
-    
 
-    /**
-     * Update the specified user in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return RedirectResponse
-     */
     public function update(Request $request, $id)
-{
-    // Validate the incoming request
-    $validatedData = $request->validate([
-        'name' => 'required|string|max:255',
-        'role' => 'required|in:admin,user'
-    ]);
-
-    try {
-        // Find the user by ID
-        $user = User::findOrFail($id);
-
-        // Update the user
-        $user->update([
-            'name' => $validatedData['name'],
-            'role' => $validatedData['role']
+    {
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'role' => 'required|in:admin,user'
         ]);
 
-        // Redirect back with success message
-        return redirect()->view('success.success')->with('success', 'User updated successfully');
-    } catch (\Exception $e) {
-        // Log the error
-        \Log::error('User update error: ' . $e->getMessage());
+        try {
+            $user = User::findOrFail($id);
 
-        // Redirect back with error message
-        return redirect()->back()->with('error', 'Failed to update user');
+            $user->update([
+                'name' => $validatedData['name'],
+                'role' => $validatedData['role']
+            ]);
+
+            return redirect()->back()->with('success', 'User updated successfully');
+        } catch (\Exception $e) {
+            \Log::error('User update error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update user');
+        }
     }
-}
 
-
-    /**
-     * Remove the specified user from storage.
-     *
-     * @param  int  $id
-     * @return RedirectResponse
-     */
     public function destroy($userId)
-{
-    try {
-        $user = User::findOrFail($userId);
-        $user->delete();
-        
-        return response()->json([
-            'message' => 'User successfully deleted',
-            'status' => 'success'
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'message' => 'Failed to delete user',
-            'status' => 'error'
-        ], 500);
+    {
+        try {
+            $user = User::findOrFail($userId);
+            $user->delete();
+            
+            return response()->json([
+                'message' => 'User successfully deleted',
+                'status' => 'success'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to delete user',
+                'status' => 'error'
+            ], 500);
+        }
     }
-}
 
-    
     public function show($id)
     {
         $user = User::with('children')->findOrFail($id);
@@ -232,33 +172,33 @@ class AuthController extends Controller
     }
 
     public function updateProfile(Request $request)
-{
-    $user = Auth::user();
+    {
+        $user = Auth::user();
 
-    $request->validate([
-        'email' => 'nullable|email|unique:users,email,' . $user->id,
-        'current_password' => 'nullable|required_with:new_password',
-        'new_password' => 'nullable|min:6|confirmed',
-    ]);
+        $request->validate([
+            'email' => 'nullable|email|unique:users,email,' . $user->id,
+            'current_password' => 'nullable|required_with:new_password',
+            'new_password' => 'nullable|min:6|confirmed',
+        ]);
 
-    if ($request->filled('email')) {
-        $user->email = $request->email;
-    }
-
-    if ($request->filled('new_password')) {
-        if (!Hash::check($request->current_password, $user->password)) {
-            return redirect()->back()->withErrors(['current_password' => 'Password saat ini salah.']);
+        if ($request->filled('email')) {
+            $user->email = $request->email;
         }
-        $user->password = Hash::make($request->new_password);
+
+        if ($request->filled('new_password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return redirect()->back()->withErrors(['current_password' => 'Password saat ini salah.']);
+            }
+            $user->password = Hash::make($request->new_password);
+        }
+
+        $user->save();
+
+        return redirect('/success-update-profile')->with('success', 'Profile updated successfully');
     }
-
-    $user->save();
-
-    return redirect('/success-update-profile')->with('success', 'Profile updated successfully');
-}
 
     public function settings()
     {
         return view('auth.settings');
     }
-}    
+}
